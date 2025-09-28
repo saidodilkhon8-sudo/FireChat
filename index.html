@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>🔥 FireChat</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #1e1e1e;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      margin-bottom: 20px;
+    }
+    #messages {
+      width: 100%;
+      max-width: 500px;
+      height: 400px;
+      overflow-y: auto;
+      border: 1px solid #444;
+      border-radius: 8px;
+      padding: 10px;
+      background: #2c2c2c;
+      margin-bottom: 10px;
+    }
+    .msg {
+      padding: 6px 10px;
+      margin: 5px 0;
+      background: #3c3c3c;
+      border-radius: 6px;
+    }
+    .me {
+      background: #ff5722;
+      text-align: right;
+    }
+    input {
+      width: 70%;
+      padding: 10px;
+      border: none;
+      border-radius: 6px;
+      margin-right: 10px;
+    }
+    button {
+      padding: 10px 15px;
+      border: none;
+      border-radius: 6px;
+      background: #ff5722;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #e64a19;
+    }
+  </style>
+</head>
+<body>
+  <h1>🔥 FireChat</h1>
+  <div id="messages"></div>
+  <div>
+    <input id="msg" placeholder="Введите сообщение" onkeydown="if(event.key==='Enter') sendMessage()">
+    <button onclick="sendMessage()">Отправить</button>
+  </div>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-database.js"></script>
+
+  <script>
+    // 🔹 Вставь сюда свой конфиг из Firebase Console
+  const firebaseConfig = {
+  apiKey: "AIzaSyBoGtzR8BY0IkIO2qHp67VBpsIsfOhiD3A",
+  authDomain: "deny-messenger.firebaseapp.com",
+  projectId: "deny-messenger",
+  storageBucket: "deny-messenger.firebasestorage.app",
+  messagingSenderId: "656799889463",
+  appId: "1:656799889463:web:d15f7b31b3c93d271367b2",
+  measurementId: "G-PH0L6J024G"
+};
+
+    // Инициализация Firebase
+    const app = firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    // Уникальное имя пользователя (рандом)
+    const username = "User" + Math.floor(Math.random() * 1000);
+
+    // Отправка сообщения
+    function sendMessage() {
+      let input = document.getElementById("msg");
+      let text = input.value.trim();
+      if (text !== "") {
+        db.ref("messages").push({
+          user: username,
+          text: text
+        });
+        input.value = "";
+      }
+    }
+
+    // Получение сообщений
+    db.ref("messages").on("child_added", snapshot => {
+      let msg = snapshot.val();
+      let div = document.createElement("div");
+      div.className = "msg";
+      if (msg.user === username) div.classList.add("me");
+      div.textContent = msg.user + ": " + msg.text;
+      document.getElementById("messages").appendChild(div);
+
+      // Автопрокрутка вниз
+      let chatBox = document.getElementById("messages");
+      chatBox.scrollTop = chatBox.scrollHeight;
+    });
+  </script>
+</body>
+</html>
